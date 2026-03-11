@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0">
+<title>Create group chat</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+    min-height: 100vh;
+  }
+
+  .phone {
+    width: 390px;
+    min-height: 844px;
+    background: #fff;
+    position: relative;
+    font-family: -apple-system, 'TikTok Text', 'SF Pro Text', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Navigation Bar ── */
+  .nav-bar {
+    height: 44px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    position: relative;
+  }
+  .nav-back {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .nav-title {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #161823;
+    letter-spacing: -0.41px;
+    margin-right: 44px;
+  }
+  .nav-separator {
+    height: 0.5px;
+    background: rgba(22,24,35,0.12);
+  }
+
+  /* ── Content ── */
+  .content {
+    padding: 0 0 140px 0;
+  }
+
+  /* ── Group Type Section ── */
+  .section-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: #161823;
+    padding: 16px 16px 0;
+    line-height: 20px;
+  }
+  .group-type-cards {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 0;
+  }
+  .type-card {
+    flex: 1;
+    height: 62px;
+    border-radius: 12px;
+    padding: 12px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .type-card.private {
+    background: rgba(0,0,0,0.04);
+    border: 1.5px solid transparent;
+  }
+  .type-card.public {
+    background: rgba(32,213,236,0.06);
+    border: 1.5px solid rgba(32,213,236,0.5);
+  }
+  .type-card-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .type-card-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .type-card-icon img, .type-card-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .type-card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #161823;
+    line-height: 20px;
+  }
+  .type-card-subtitle {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(22,24,35,0.5);
+    line-height: 17px;
+    padding-left: 20px;
+  }
+  .type-checkbox {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ── Form Fields ── */
+  .form-section {
+    padding: 0 16px;
+  }
+  .field-group {
+    margin-top: 24px;
+  }
+  .field-label-row {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    margin-bottom: 10px;
+  }
+  .field-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: #161823;
+    line-height: 20px;
+  }
+  .field-required {
+    font-size: 16px;
+    font-weight: 500;
+    color: #FE2C55;
+    line-height: 20px;
+    margin-left: 1px;
+  }
+  .field-input {
+    width: 100%;
+    height: 51px;
+    background: #F5F5F5;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 400;
+    color: #161823;
+    letter-spacing: 0;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .field-input::placeholder {
+    color: rgba(22,24,35,0.34);
+  }
+
+
+
+  .field-dropdown {
+    position: relative;
+  }
+  .field-dropdown .field-input {
+    padding-right: 40px;
+    cursor: pointer;
+  }
+  .dropdown-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* ── Toggle Row ── */
+  .toggle-row {
+    margin-top: 24px;
+    height: 51px;
+    background: #F5F5F5;
+    border-radius: 12px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toggle-label {
+    font-size: 15px;
+    font-weight: 400;
+    color: #161823;
+  }
+  .toggle-switch {
+    width: 48px;
+    height: 28px;
+    background: #20D5EC;
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  /* ── AI Generate ── */
+  .ai-generate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin-top: 20px;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+  .ai-generate-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #8470FF;
+  }
+  .ai-generate.loading {
+    cursor: default;
+  }
+  /* sparkle stars */
+  .ai-icon { display: flex; align-items: center; position: relative; }
+  .ai-icon .star-main { transition: opacity 0.2s; }
+  .ai-icon .star-s1, .ai-icon .star-s2 {
+    position: absolute;
+    opacity: 0;
+  }
+  .ai-icon .star-s1 { top: -4px; right: -3px; }
+  .ai-icon .star-s2 { bottom: -3px; left: -2px; }
+
+  /* loading: all three stars twinkle */
+  .ai-generate.loading .ai-icon .star-main {
+    animation: twinkleMain 0.9s ease-in-out infinite;
+  }
+  .ai-generate.loading .ai-icon .star-s1 {
+    animation: twinkleSide 0.9s ease-in-out infinite 0.3s;
+  }
+  .ai-generate.loading .ai-icon .star-s2 {
+    animation: twinkleSide 0.9s ease-in-out infinite 0.6s;
+  }
+  @keyframes twinkleMain {
+    0%,100% { transform: scale(1) rotate(0deg);   opacity: 1; }
+    50%      { transform: scale(1.25) rotate(20deg); opacity: 0.7; }
+  }
+  @keyframes twinkleSide {
+    0%,100% { opacity: 0;   transform: scale(0.5); }
+    50%      { opacity: 0.9; transform: scale(1); }
+  }
+
+  /* ── Bottom CTA ── */
+  .bottom-cta {
+    position: fixed;
+    bottom: 0;
+    width: 390px;
+    background: #fff;
+    padding: 12px 16px 34px;
+    z-index: 100;
+  }
+  .cta-separator {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 0.5px;
+    background: rgba(0,0,0,0.08);
+  }
+  .cta-button {
+    width: 100%;
+    height: 48px;
+    background: rgba(254,44,85,0.6);
+    border: none;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cta-button:active { opacity: 0.85; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Navigation Bar -->
+  <div class="nav-bar">
+    <div class="nav-back">
+      <svg width="11" height="18" viewBox="0 0 11 18" fill="none"><path d="M3.18499 9L10.3311 1.85394C10.5353 1.64974 10.5353 1.31867 10.3311 1.11447L9.36974 0.15315C9.16554 -0.0510498 8.83446 -0.0510503 8.63026 0.15315L0.15315 8.63026C-0.0510498 8.83446 -0.0510502 9.16553 0.15315 9.36973L8.63026 17.8468C8.83446 18.051 9.16554 18.051 9.36974 17.8468L10.3311 16.8855C10.5353 16.6813 10.5353 16.3503 10.3311 16.1461L3.18499 9Z" fill="black"/></svg>
+    </div>
+    <div class="nav-title">Create group chat</div>
+  </div>
+  <div class="nav-separator"></div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Group Type -->
+    <div class="section-label">Group type</div>
+    <div class="group-type-cards">
+      <!-- Private -->
+      <div class="type-card private">
+        <div class="type-card-header">
+          <div class="type-card-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3.98014 8.15593C4.8841 8.09218 5.58222 8.11006 6.02604 8.14714L6.16276 8.15886L6.05046 8.23796C5.60144 8.55515 5.20774 8.9456 4.88737 9.39226L4.87272 9.41374H4.84635C4.04791 9.41376 3.28113 9.47676 2.6696 10.0329C2.27914 10.388 2.00461 10.9189 1.94889 11.6706C1.94533 11.7183 1.93265 11.7641 1.91276 11.8053L1.91178 11.8063C1.87237 11.8944 1.80654 11.9552 1.71549 11.988C1.70247 11.9926 1.68907 11.9969 1.67448 11.9997L1.6735 11.9987C1.64852 12.0045 1.62268 12.0085 1.59635 12.0085H1.01335C0.826705 12.0085 0.670776 11.8573 0.679361 11.6676C0.678196 11.6196 0.681114 11.5615 0.685221 11.4889C0.686025 11.4747 0.687225 11.4601 0.68815 11.4469C0.812612 9.68331 2.21648 8.28034 3.98014 8.15593ZM9.22624 8.14616C10.2902 8.14623 11.4731 8.42297 12.2126 9.09538C12.8969 9.71793 13.2897 10.5972 13.3503 11.6628C13.3611 11.854 13.205 12.0074 13.0173 12.0075H12.4333C12.244 12.0072 12.0955 11.8536 12.0817 11.6696C12.026 10.9179 11.7505 10.387 11.36 10.0319C10.9149 9.62727 10.1 9.41283 9.22624 9.41277H9.22233V9.41179L9.22038 9.41277C9.21673 9.41301 9.21447 9.41354 9.21159 9.41374H9.20866C8.33473 9.4138 7.51899 9.6281 7.07389 10.0329C6.68346 10.388 6.40795 10.9189 6.35221 11.6706C6.3384 11.8547 6.19017 12.0084 6.00065 12.0085H5.41764C5.22995 12.0083 5.07287 11.855 5.08366 11.6637C5.14427 10.5981 5.53786 9.71891 6.22233 9.09636C6.95217 8.43266 8.11358 8.15531 9.16667 8.14812V8.14616H9.22624ZM1.8737 11.7868L1.88151 11.7897L1.8737 11.7868ZM2.12956 4.66667C2.12956 2.43821 4.72019 1.26172 6.41081 2.52019L6.45085 2.55046L6.42057 2.5905C6.18475 2.90276 6.00085 3.2563 5.88151 3.63835L5.8571 3.71648L5.7985 3.65984C5.53953 3.40707 5.17539 3.25959 4.80827 3.25847C4.03173 3.26121 3.40302 3.89144 3.40299 4.66862C3.40299 5.23507 3.73744 5.72359 4.2194 5.94792H4.21842C4.39667 6.02952 4.59531 6.07487 4.80436 6.07487C5.08386 6.07486 5.34418 5.99355 5.56315 5.8532L5.61686 5.81902L5.61784 5.82292C5.68133 5.7786 5.74329 5.73226 5.7985 5.67839L5.8571 5.62077L5.88151 5.6989C6.00084 6.08096 6.18476 6.43448 6.42057 6.74675L6.45085 6.78777L6.41081 6.81706C5.965 7.14891 5.41155 7.34538 4.81315 7.34538C4.41143 7.34535 4.03024 7.257 3.68815 7.09831C2.76831 6.67534 2.12956 5.74565 2.12956 4.66667ZM9.17838 1.99187C10.6557 1.99187 11.8542 3.18931 11.8542 4.66667C11.8542 6.14403 10.6557 7.34148 9.17838 7.34148C7.7012 7.34127 6.50358 6.14391 6.50358 4.66667C6.50358 3.18944 7.7012 1.99207 9.17838 1.99187ZM9.17838 3.25847C8.40076 3.25867 7.77018 3.889 7.77018 4.66667C7.77018 5.44434 8.40076 6.07467 9.17838 6.07487C9.95619 6.07487 10.5866 5.44447 10.5866 4.66667C10.5866 3.88887 9.95619 3.25847 9.17838 3.25847Z" fill="black" stroke="black" stroke-width="0.1"/></svg>
+          </div>
+          <span class="type-card-title">Private</span>
+        </div>
+        <div class="type-card-subtitle">Invite-only</div>
+      </div>
+
+      <!-- Public (selected) -->
+      <div class="type-card public">
+        <div class="type-card-header">
+          <div class="type-card-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12.25 6.99999C12.25 6.59902 12.205 6.20854 12.1199 5.83333H9.86857C9.90016 6.21165 9.91666 6.60158 9.91666 6.99999C9.91666 7.39841 9.90016 7.78834 9.86857 8.16666H12.1199C12.205 7.79145 12.25 7.40097 12.25 6.99999ZM8.69748 5.83333H5.30251C5.26831 6.20711 5.24999 6.59719 5.24999 6.99999C5.24999 7.4028 5.26831 7.79288 5.30251 8.16666H8.69748C8.73168 7.79288 8.74999 7.4028 8.74999 6.99999C8.74999 6.59719 8.73168 6.20711 8.69748 5.83333ZM9.71783 4.66666H11.7043C11.1216 3.49413 10.1134 2.57035 8.88179 2.09732C9.24973 2.78154 9.5396 3.66261 9.71783 4.66666ZM6.99999 1.74999C6.9334 1.74999 6.4919 1.86265 5.99969 2.9455C5.78359 3.42093 5.60035 4.00396 5.46914 4.66666H8.53085C8.39964 4.00396 8.2164 3.42093 8.0003 2.9455C7.50809 1.86265 7.06659 1.74999 6.99999 1.74999ZM5.1182 2.09732C3.88657 2.57035 2.87841 3.49413 2.29571 4.66666H4.28216C4.46039 3.66261 4.75026 2.78154 5.1182 2.09732ZM4.13142 5.83333H1.88009C1.79495 6.20854 1.74999 6.59902 1.74999 6.99999C1.74999 7.40097 1.79495 7.79145 1.88009 8.16666H4.13142C4.09983 7.78834 4.08333 7.39841 4.08333 6.99999C4.08333 6.60158 4.09983 6.21165 4.13142 5.83333ZM4.28216 9.33333H2.29571C2.87841 10.5059 3.88657 11.4296 5.1182 11.9027C4.75026 11.2184 4.46039 10.3374 4.28216 9.33333ZM8.88179 11.9027C10.1134 11.4296 11.1216 10.5059 11.7043 9.33333H9.71783C9.5396 10.3374 9.24973 11.2184 8.88179 11.9027ZM8.53085 9.33333H5.46914C5.60035 9.99603 5.78359 10.5791 5.99969 11.0545C6.4919 12.1373 6.9334 12.25 6.99999 12.25C7.06659 12.25 7.50809 12.1373 8.0003 11.0545C8.2164 10.5791 8.39964 9.99603 8.53085 9.33333ZM6.99999 13.4167C3.45617 13.4167 0.583328 10.5438 0.583328 6.99999C0.583328 3.45617 3.45617 0.583328 6.99999 0.583328C10.5438 0.583328 13.4167 3.45617 13.4167 6.99999C13.4167 10.5438 10.5438 13.4167 6.99999 13.4167Z" fill="black"/></svg>
+          </div>
+          <span class="type-card-title">Public</span>
+        </div>
+        <div class="type-card-subtitle">Open to all</div>
+        <div class="type-checkbox">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 16C12.4183 16 16 12.4183 16 8C16 3.58172 12.4183 0 8 0C3.58172 0 0 3.58172 0 8C0 12.4183 3.58172 16 8 16Z" fill="#20D5EC"/><path d="M6.83333 10.0428L12.0871 4.62982C12.2153 4.49772 12.4263 4.49457 12.5585 4.62278L13.0368 5.0871C13.1689 5.21532 13.1721 5.42635 13.0439 5.55845L7.31172 11.4643C7.04985 11.7341 6.61681 11.7341 6.35494 11.4643L3.62278 8.64936C3.49457 8.51726 3.49772 8.30623 3.62982 8.17801L4.10821 7.71369C4.24031 7.58548 4.45134 7.58862 4.57956 7.72073L6.83333 10.0428Z" fill="white"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-section">
+
+      <!-- Name -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <span class="field-label">Name</span>
+          <span class="field-required">*</span>
+        </div>
+        <input class="field-input" id="input-name" type="text" placeholder="Enter group name">
+      </div>
+
+      <!-- Description -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <span class="field-label">Description</span>
+          <span class="field-required">*</span>
+        </div>
+        <input class="field-input" id="input-desc" type="text" placeholder="Describe your group">
+      </div>
+
+      <!-- Who can join -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <span class="field-label">Who can join</span>
+          <span class="field-required">*</span>
+        </div>
+        <div class="field-dropdown">
+          <input class="field-input" id="input-join" type="text" placeholder="Select who can join" readonly>
+          <div class="dropdown-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M9.58189 7.99953L5.02637 3.44402C4.8962 3.31384 4.8962 3.10279 5.02637 2.97261L5.6392 2.35978C5.76937 2.22961 5.98043 2.22961 6.1106 2.35978L11.5146 7.76383C11.6448 7.894 11.6448 8.10506 11.5146 8.23523L6.1106 13.6393C5.98043 13.7695 5.76937 13.7695 5.6392 13.6393L5.02637 13.0265C4.8962 12.8963 4.8962 12.6852 5.02637 12.555L9.58189 7.99953Z" fill="black" fill-opacity="0.34"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Join question -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <span class="field-label">Join question</span>
+        </div>
+        <input class="field-input" id="input-q" type="text" placeholder="Add a question for new members">
+      </div>
+
+      <!-- Display on profile -->
+      <div class="toggle-row">
+        <span class="toggle-label">Display on profile</span>
+        <div class="toggle-switch"></div>
+      </div>
+    </div>
+
+    <!-- AI generate -->
+    <div class="ai-generate" id="aiGenerateBtn">
+      <!-- magic sparkle icon -->
+      <span class="ai-icon">
+        <!-- small star top-right -->
+        <svg class="star-s1" width="8" height="8" viewBox="0 0 10 10" fill="none"><path d="M5 0C5 0 5.4 2.8 5.8 4.2C7.2 4.6 10 5 10 5C10 5 7.2 5.4 5.8 5.8C5.4 7.2 5 10 5 10C5 10 4.6 7.2 4.2 5.8C2.8 5.4 0 5 0 5C0 5 2.8 4.6 4.2 4.2C4.6 2.8 5 0 5 0Z" fill="#8470FF"/></svg>
+        <!-- main star -->
+        <svg class="star-main" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 0C8 0 8.9 5.2 9.8 7.2C11.8 8.1 16 8 16 8C16 8 11.8 7.9 9.8 9.8C8.9 11.8 8 16 8 16C8 16 7.1 11.8 6.2 9.8C4.2 8.9 0 8 0 8C0 8 4.2 7.1 6.2 6.2C7.1 4.2 8 0 8 0Z" fill="#8470FF"/></svg>
+        <!-- small star bottom-left -->
+        <svg class="star-s2" width="7" height="7" viewBox="0 0 10 10" fill="none"><path d="M5 0C5 0 5.4 2.8 5.8 4.2C7.2 4.6 10 5 10 5C10 5 7.2 5.4 5.8 5.8C5.4 7.2 5 10 5 10C5 10 4.6 7.2 4.2 5.8C2.8 5.4 0 5 0 5C0 5 2.8 4.6 4.2 4.2C4.6 2.8 5 0 5 0Z" fill="#8470FF"/></svg>
+      </span>
+      <span class="ai-generate-text" id="aiGenerateText">AI generate</span>
+    </div>
+
+  </div>
+
+  <!-- Bottom CTA -->
+  <div class="bottom-cta">
+    <div class="cta-separator"></div>
+    <button class="cta-button">Create</button>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const btn      = document.getElementById('aiGenerateBtn');
+  const label    = document.getElementById('aiGenerateText');
+
+  const TASKS = [
+    { id: 'input-name', text: '每日运动打卡' },
+    { id: 'input-desc', text: '记录每天的运动成果，互相监督打卡加油！' },
+    { id: 'input-join', text: 'Everyone' },
+    { id: 'input-q',    text: '你平均每天运动多少分钟？' },
+  ];
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function typeWriter(input, text) {
+    input.value = '';
+    for (let i = 0; i < text.length; i++) {
+      input.value += text[i];
+      await sleep(28 + Math.random() * 30);
+    }
+  }
+
+  async function run() {
+    if (btn.classList.contains('loading')) return;
+
+    btn.classList.add('loading');
+    label.textContent = 'AI Generating';
+
+    for (const t of TASKS) {
+      await typeWriter(document.getElementById(t.id), t.text);
+      await sleep(100);
+    }
+
+    btn.classList.remove('loading');
+    label.textContent = 'AI generate';
+  }
+
+  btn.addEventListener('click', run);
+})();
+</script>
+</body>
+</html>
